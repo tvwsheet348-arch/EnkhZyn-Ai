@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EnkhZyn AI</title>
+  <style>
+    *{box-sizing:border-box}
+    body{font-family:sans-serif;background:#131314;color:#e3e3e3;display:flex;margin:0;height:100vh;overflow:hidden}
+    #side{width:240px;background:#1e1f20;border-right:1px solid #2c2d2e;display:flex;flex-direction:column;transition:.2s;z-index:20}
+    #side.off{width:0;overflow:hidden;border:none}
+    .n-btn{margin:10px;background:#282a2c;color:#fff;border:1px solid #3c4043;padding:9px;border-radius:16px;cursor:pointer;font-weight:700}
+    #r-list{flex:1;overflow-y:auto;padding:5px;display:flex;flex-direction:column;gap:4px}
+    .r-it{padding:8px;border-radius:8px;font-size:13px;color:#c4c7c5;cursor:pointer;display:flex;justify-content:space-between}
+    .r-it:hover,.r-it.act{background:#282a2c;color:#fff}
+    #main{flex:1;display:flex;flex-direction:column;align-items:center;height:100vh;min-width:0}
+    header{width:100%;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #2c2d2e}
+    .logo{font-size:19px;font-weight:700;color:#fff}.logo span{color:#f97316}
+    #chat{flex:1;width:100%;max-width:800px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+    .u-r{display:flex;justify-content:flex-end}
+    .a-r{display:flex;flex-direction:column;align-items:flex-start}
+    .u-m{background:#282a2c;padding:10px 15px;border-radius:18px 18px 4px 18px;max-width:80%;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+    .a-m{width:100%;line-height:1.6;word-break:break-word;padding:4px}
+    .a-t{font-size:12px;font-weight:700;color:#f97316;margin-bottom:4px}
+    .a-m h3{color:#fff;font-size:16px;margin:10px 0 5px;border-bottom:1px solid #2c2d2e}
+    .a-m strong{color:#fff}.a-m a{color:#8ab4f8}
+    .m-img{max-width:300px;width:100%;border-radius:10px;margin-top:8px;display:block}
+    .c-b{background:#1e1f20;border:1px solid #333537;border-radius:8px;margin:8px 0;overflow:hidden}
+    .c-h{background:#282a2c;padding:5px 10px;display:flex;justify-content:space-between;font-size:12px;color:#9aa0a6}
+    .c-c{background:0 0;color:#fff;border:1px solid #5f6368;padding:2px 8px;border-radius:4px;cursor:pointer;font-size:11px}
+    pre{margin:0;padding:10px;overflow-x:auto;font-family:monospace;font-size:13px;color:#e8eaed;white-space:pre}
+    .bot{width:100%;max-width:800px;padding:8px 14px 14px}
+    #p-b{display:none;align-items:center;gap:10px;padding:6px 10px;background:#1e1f20;border-radius:10px;margin-bottom:6px}
+    #p-b img{height:38px;border-radius:4px}
+    .pill{display:flex;align-items:center;gap:6px;background:#1e1f20;border:1px solid #333537;border-radius:26px;padding:5px 8px 5px 12px}
+    .ib{background:0 0;color:#9aa0a6;border:none;padding:6px;cursor:pointer;font-size:18px}
+    input[type=text]{flex:1;background:0 0;color:#fff;border:none;outline:0;font-size:15px;min-width:0}
+    .sb{background:#f97316;color:#fff;border:none;width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    @media(max-width:650px){#side{position:fixed;height:100vh;left:0;top:0}}
+  </style>
+</head>
+<body>
+  <div id="side" class="off">
+    <button class="n-btn" onclick="newC()">+ Шинэ чат</button>
+    <div style="font-size:12px;color:#9aa0a6;padding:4px 12px">Recent</div>
+    <div id="r-list"></div>
+  </div>
+  <div id="main">
+    <header>
+      <div style="display:flex;align-items:center;gap:10px">
+        <button onclick="document.getElementById('side').classList.toggle('off')" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer">☰</button>
+        <div class="logo">✦ EnkhZyn <span>AI</span></div>
+      </div>
+      <button onclick="navigator.clipboard.writeText(location.href);alert('Линк хуулагдлаа!')" style="background:#282a2c;color:#fff;border:1px solid #3c4043;padding:6px 12px;border-radius:16px;font-size:12px;cursor:pointer">Линк хуваалцах</button>
+    </header>
+    <div id="chat"></div>
+    <div class="bot">
+      <div id="p-b"><img id="p-i"><span style="font-size:12px;flex:1">Зураг бэлэн</span><button onclick="clr()" style="background:#444;color:#fff;border:none;border-radius:50%;width:20px;height:20px">×</button></div>
+      <div class="pill">
+        <input type="file" id="cam" accept="image/*" capture="environment" hidden onchange="onF(event)">
+        <input type="file" id="gal" accept="image/*" hidden onchange="onF(event)">
+        <button class="ib" onclick="document.getElementById('cam').click()">📷</button>
+        <button class="ib" onclick="document.getElementById('gal').click()">🖼</button>
+        <input type="text" id="inp" placeholder="EnkhZyn AI-аас асуух..." onkeydown="if(event.key==='Enter')send()">
+        <button class="sb" onclick="send()">↑</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    const API_KEY = "AQ.Ab8RN6Ku7I9kOVw5CPIo0FiAtUnuHOd6cNAci382yL4yy-yGJw";
+    let chats = JSON.parse(localStorage.getItem("ez_c") || "[]"), cid = null, hist = [], b64 = null, mime = null;
+    function save() { localStorage.setItem("ez_c", JSON.stringify(chats)); drawS(); }
+    function drawS() {
+      const l = document.getElementById("r-list"); l.innerHTML = "";
+      chats.forEach(s => {
+        const d = document.createElement("div"); d.className = "r-it" + (s.id === cid ? " act" : "");
+        d.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${s.t}</span><span onclick="delC(event,'${s.id}')" style="padding:0 5px">×</span>`;
+        d.onclick = () => loadC(s.id); l.appendChild(d);
+      });
+    }
+    function delC(e, id) { e.stopPropagation(); chats = chats.filter(x => x.id !== id); save(); if (cid === id) newC(); }
+    function newC() {
+      cid = Date.now().toString(); hist = [];
+      document.getElementById("chat").innerHTML = `<div class="a-r"><div class="a-t">✦ EnkhZyn AI</div><div class="a-m"><strong>Сайн байна уу? Би EnkhZyn AI байна.</strong><br>Бүх хичээлийн бодлого бодох, камераар зураг дарах (📷), зураг оруулах (🖼), код бичих, тоглоом ярилцах, мөн <em>"Зураг зур..."</em> гэж бичээд бодит мэт зураг зуруулах боломжтой!</div></div>`;
+      drawS();
+    }
+    function loadC(id) {
+      const s = chats.find(x => x.id === id); if (!s) return;
+      cid = s.id; hist = [...s.m]; const c = document.getElementById("chat"); c.innerHTML = "";
+      hist.forEach(m => {
+        const t = m.parts.find(p => p.text)?.text || "Зураг";
+        c.innerHTML += m.role === "user" ? `<div class="u-r"><div class="u-m">${t.replace(/</g,"&lt;")}</div></div>` : `<div class="a-r"><div class="a-t">✦ EnkhZyn AI</div><div class="a-m">${md(t)}</div></div>`;
+      });
+      c.scrollTop = c.scrollHeight; drawS();
+    }
+    function onF(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = v => { mime = f.type; b64 = v.target.result.split(",")[1]; document.getElementById("p-i").src = v.target.result; document.getElementById("p-b").style.display = "flex"; };
+      r.readAsDataURL(f);
+    }
+    function clr() { b64 = mime = null; document.getElementById("cam").value = document.getElementById("gal").value = ""; document.getElementById("p-b").style.display = "none"; }
+    function cp(b) { navigator.clipboard.writeText(b.parentElement.nextElementSibling.innerText); b.innerText = "Хуулагдлаа!"; setTimeout(() => b.innerText = "Copy", 1500); }
+    function md(t) {
+      return t.split(String.fromCharCode(96,96,96)).map((p, i) => {
+        if (i % 2 === 1) {
+          const l = p.split("\n"), lang = l[0].trim() || "Code", c = (l.length > 1 ? l.slice(1).join("\n") : l[0]).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+          return `<div class="c-b"><div class="c-h"><span>${lang}</span><button class="c-c" onclick="cp(this)">Copy</button></div><pre>${c}</pre></div>`;
+        }
+        return p.replace(/\$/g,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/^### (.*$)/gim,"<h3>$1</h3>").replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>").replace(/\*(.*?)\*/g,"<em>$1</em>").replace(/(https?:\/\/[^\s)<]+)/g,'<a href="$1" target="_blank">$1</a>').replace(/\n/g,"<br>");
+      }).join("");
+    }
+    async function ask(body) {
+      const gH = ["generativelanguage", "googleapis", "com"].join(".");
+      body.generationConfig = { maxOutputTokens: 8192 };
+      let err = "";
+      for (const m of ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.5-flash-lite"]) {
+        try {
+          const r = await fetch("https://" + gH + "/v1beta/models/" + m + ":generateContent?key=" + API_KEY, {
+            method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(body)
+          });
+          const d = await r.json();
+          if (d.candidates?.[0]?.content?.parts?.[0]?.text) return d.candidates[0].content.parts[0].text;
+          err = d.error?.message || "Хариу ирсэнгүй";
+        } catch(e) { err = "Холболтын алдаа"; }
+      }
+      throw new Error("Алдаа: " + err);
+    }
+    async function send() {
+      const inp = document.getElementById("inp"), txt = inp.value.trim();
+      if (!txt && !b64) return;
+      const parts = [], src = b64 ? document.getElementById("p-i").src : null;
+      if (b64) parts.push({ inlineData: { mimeType: mime, data: b64 } });
+      parts.push({ text: txt || "Энэ зургийг тайлбарлаж, бодлого бол алхамчлан бод." });
+      const c = document.getElementById("chat");
+      c.innerHTML += `<div class="u-r"><div class="u-m">${(txt||"Зураг илгээлээ").replace(/</g,"&lt;")}${src?`<img class="m-img" src="${src}">`:""}</div></div>`;
+      inp.value = ""; clr();
+      const box = document.createElement("div"); box.className = "a-r";
+      box.innerHTML = `<div class="a-t">✦ EnkhZyn AI</div><div class="a-m">Бодож байна...</div>`;
+      c.appendChild(box); c.scrollTop = c.scrollHeight;
+      const msg = box.querySelector(".a-m");
